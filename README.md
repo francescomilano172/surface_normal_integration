@@ -4,7 +4,7 @@
 </p>
 
 <h2 align="center">ICCV 2025 (Highlight)</h2>
-<h3 align="center"><a href="https://arxiv.org/abs/2507.06075">Paper</a></h3>
+<h3 align="center"><a href="https://arxiv.org/abs/2507.06075">Paper</a> | <a href="https://www.youtube.com/watch?v=9Ys1TxfdAQE">Video</a></h3>
 
 
 <p align="center">
