@@ -115,7 +115,7 @@ python main.py \
     --output-folder ${OUTPUT_FOLDER}
 ```
 
-Example run on DiLiGenT:
+Example run on DiLiGenT-MV:
 ```
 python main.py \
     --data-dir ${DILIGENT_MV_ROOT} \
