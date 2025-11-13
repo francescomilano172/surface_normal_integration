@@ -53,7 +53,7 @@ ${DILIGENT_ROOT}
 ### DiLiGenT-MV download
 To run experiments on DiLiGenT-MV, download and extract the dataset from the [link](https://drive.google.com/file/d/18dheWmAxCNaBpYoH3usuFeH9vGlhODvx/view?usp=sharing) provided on the [official DiLiGenT-MV dataset website](https://sites.google.com/site/photometricstereodata/mv).
 
-Optionally, to render ground-truth depth maps from the ground-truth meshes, to use for evaluation, we provide a [representative script](./render_depth_DiLiGenT-MV.py), which relies on BlenderProc. After installing BlenderProc (for instance, using `pip install blenderproc~=2.8.0`), you can render the depth maps by running in the root of this repository the following command:
+Optionally, to render ground-truth depth maps from the ground-truth meshes, to use for evaluation, we provide a [representative script](./surface_normal_integration/render_depth_DiLiGenT-MV.py), which relies on BlenderProc. After installing BlenderProc (for instance, using `pip install blenderproc~=2.8.0`), you can render the depth maps by running in the [`surface_normal_integration` folder](./surface_normal_integration/) the following command:
 ```
 blenderproc run render_depth_DiLiGenT-MV.py -- \
     --mvpmsData-folder ${DILIGENT_MV_ROOT}/mvpmsData \
@@ -66,7 +66,7 @@ where `${DILIGENT_MV_ROOT}` is the folder where you have extracted the DiLiGenT-
 ## Basic usage
 Results similar to the experiments in the paper can be obtained with the following command:
 ```
-python main.py \
+python surface_normal_integration/main.py \
     --data-dir ${DATASET_ROOT} \
     --dataset-type ${DATASET_TYPE} \
     --obj-name ${OBJ_NAME} \
@@ -98,7 +98,7 @@ where:
 
 Example run on DiLiGenT:
 ```
-python main.py \
+python surface_normal_integration/main.py \
     --data-dir ${DILIGENT_ROOT} \
     --dataset-type diligent \
     --obj-name buddha \
@@ -117,7 +117,7 @@ python main.py \
 
 Example run on DiLiGenT:
 ```
-python main.py \
+python surface_normal_integration/main.py \
     --data-dir ${DILIGENT_MV_ROOT} \
     --dataset-type diligent_mv \
     --obj-name buddha_view_01 \
@@ -154,5 +154,5 @@ surface_normal_integration is GPLv3 licensed, as found in the LICENSE file.
 
 
 ## Acknowledgements
-Parts of the code are based on <a href="https://github.com/xucao-42/bilateral_normal_integration/">BiNI</a>. This includes in particular the files in the folder [`bini`](./bini/), which were refactored and partly restructured to comply with standard camera conventions, the basic structure of the optimization procedure in the [main script](./main.py), and the computation of the MADE metric in [`utils/metrics.py`](./utils/metrics.py).
+Parts of the code are based on <a href="https://github.com/xucao-42/bilateral_normal_integration/">BiNI</a>. This includes in particular the files in the folder [`bini`](./surface_normal_integration/bini/), which were refactored and partly restructured to comply with standard camera conventions, the basic structure of the optimization procedure in the [main script](./surface_normal_integration/main.py), and the computation of the MADE metric in [`utils/metrics.py`](./surface_normal_integration/utils/metrics.py).
 

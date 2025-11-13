@@ -12,18 +12,18 @@ import yaml
 from scipy.sparse import csr_matrix, spdiags
 from scipy.sparse.linalg import cg
 
-from bini.bilateral_normal_integration import (
+from surface_normal_integration.bini.bilateral_normal_integration import (
     bilateral_normal_integration,
     construct_facets_from,
 )
-from bini.conversions import (
+from surface_normal_integration.bini.conversions import (
     build_gamma_equation_matrix_from_bini,
     compute_residual_and_wuv_image,
 )
-from datasets.diligent import DiLiGenTObject
-from datasets.diligent_mv import DiLiGenTMVObject
-from utils.metrics import MADEComputer
-from utils.parsing import float_or_string, float_or_none
+from surface_normal_integration.datasets.diligent import DiLiGenTObject
+from surface_normal_integration.datasets.diligent_mv import DiLiGenTMVObject
+from surface_normal_integration.utils.metrics import MADEComputer
+from surface_normal_integration.utils.parsing import float_or_string, float_or_none
 
 
 def compute_b_ours_log_with_gamma_A(

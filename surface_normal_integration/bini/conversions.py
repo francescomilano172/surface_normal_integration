@@ -21,13 +21,13 @@ Partly adapted from https://github.com/xucao-42/bilateral_normal_integration/.
 import numpy as np
 import scipy
 
-from bini.bilateral_normal_integration import (
+from surface_normal_integration.bini.bilateral_normal_integration import (
     move_bottom,
     move_left,
     move_right,
     move_top,
 )
-from bini.misc import sigmoid
+from surface_normal_integration.bini.misc import sigmoid
 
 
 def build_gamma_equation_matrix_from_bini(

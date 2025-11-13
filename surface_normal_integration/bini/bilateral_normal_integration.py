@@ -24,7 +24,7 @@ import time
 from scipy.sparse.linalg import cg
 from scipy.sparse import csr_matrix, spdiags, vstack
 
-from bini.misc import (
+from surface_normal_integration.bini.misc import (
     construct_facets_from,
     move_bottom,
     move_left,

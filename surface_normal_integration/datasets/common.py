@@ -4,8 +4,8 @@ import numpy as np
 
 from typing import Optional, Union
 
-from utils.parsing import float_or_string
-from utils.processing import (
+from surface_normal_integration.utils.parsing import float_or_string
+from surface_normal_integration.utils.processing import (
     compute_tangents_bearing_angles,
     compute_tangents_bearing_angles_neighbors,
     depth_neighbor_from_depth,

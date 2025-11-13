@@ -7,10 +7,10 @@ import os
 from scipy.io import loadmat
 from typing import Optional, Union
 
-from datasets.common import Object
+from surface_normal_integration.datasets.common import Object
 
 
-class DiLiGenTObject(Object):
+class DiLiGenTMVObject(Object):
     def __init__(
         self,
         data_dir: str,
@@ -34,43 +34,55 @@ class DiLiGenTObject(Object):
 
         self._data_dir = data_dir
         self._obj_list = [
-            "bear",
-            "buddha",
-            "cat",
-            "cow",
-            "goblet",
-            "harvest",
-            "pot1",
-            "pot2",
-            "reading",
+            f"{obj_name_}_view_{i:02d}"
+            for i in range(1, 21)
+            for obj_name_ in ["bear", "buddha", "cow", "pot2", "reading"]
         ]
 
-        if obj_name in self._obj_list:
-            self._obj_name = obj_name
-        else:
+        if not obj_name in self._obj_list:
             raise ValueError(
                 f"Invalid object '{obj_name}'. Valid values are: {self._obj_list}."
             )
+        self._obj_name, self._view_idx = obj_name.split("_view_")
+        del obj_name
 
-        assert normal_type == "gt"
+        assert normal_type in ["gt", "PAMI16Park", "TIP19Li"]
         self._normal_type = normal_type
 
         # Load object.
         print(f"\nProcessing {self._obj_name} ...")
-        mask_path = os.path.join(self._data_dir, "normals", self._obj_name, "mask.png")
-        K_path = os.path.join(self._data_dir, "normals", self._obj_name, "K.txt")
-        depth_gt_path = os.path.join(
-            self._data_dir, "depth_gt", f"{self._obj_name}_gt.mat"
+        mask_path = os.path.join(
+            self._data_dir,
+            "mvpmsData",
+            f"{self._obj_name}PNG",
+            f"view_{self._view_idx}",
+            "mask.png",
         )
+        K = loadmat(
+            os.path.join(
+                self._data_dir, "mvpmsData", f"{self._obj_name}PNG", "Calib_Results.mat"
+            )
+        )["KK"].astype(np.float32)
 
-        ray_directions_path = os.path.join(
-            self._data_dir, "ray_directions", f"{self._obj_name}.mat"
-        )
-
-        assert normal_type == "gt"
-        normal_image = loadmat(
-            os.path.join(self._data_dir, f"pmsData/{self._obj_name}PNG/Normal_gt.mat")
-        )["Normal_gt"].astype(np.float32)
+        if normal_type == "gt":
+            normal_image = loadmat(
+                os.path.join(
+                    self._data_dir,
+                    "mvpmsData",
+                    f"{self._obj_name}PNG",
+                    f"view_{self._view_idx}",
+                    "Normal_gt.mat",
+                )
+            )["Normal_gt"].astype(np.float32)
+        elif normal_type in ["PAMI16Park", "TIP19Li"]:
+            normal_image = loadmat(
+                os.path.join(
+                    self._data_dir,
+                    "estNormal",
+                    f"{self._obj_name}PNG_Normal_{normal_type}_view"
+                    f"{int(self._view_idx)}.mat",
+                )
+            )["Normal_est"].astype(np.float32)
 
         try:
             mask = cv2.imread(os.path.join(mask_path), cv2.IMREAD_GRAYSCALE).astype(
@@ -87,28 +99,21 @@ class DiLiGenTObject(Object):
         # Convert normals to the coordinate frame type used.
         normal_image[..., 1:] = -normal_image[..., 1:]
 
+        depth_gt_path = os.path.join(
+            self._data_dir,
+            "depth_from_mesh",
+            f"{self._obj_name}PNG",
+            f"view_{self._view_idx}",
+            "depth_gt.mat",
+        )
+
         H, W = normal_image.shape[:2]
+        u_image, v_image = np.meshgrid(np.arange(W), np.arange(H))
 
-        K = np.loadtxt(K_path)
-        K_bini = K.copy()
-
-        # NOTE: In accordance with the camera convention used by BiNI, we assume swapped
-        # swapped x and y axes.
-        K[0, 0] = K_bini[1, 1]
-        K[1, 1] = K_bini[0, 0]
-        K[0, 2] = K_bini[1, 2]
-        K[1, 2] = K_bini[0, 2]
-        # NOTE(francesco): This is a further 'conversion' of the factor cy, which was
-        # implicit in the original code from BiNI (perhaps to account for the different
-        # coordinate system) and does not seem to make a significant difference.
-        K[1, 2] = H - 1 - K[1, 2]
         fx = K[0, 0]
         fy = K[1, 1]
         cx = K[0, 2]
         cy = K[1, 2]
-        del K_bini
-
-        u_image, v_image = np.meshgrid(np.arange(W), np.arange(H))
 
         try:
             depth_gt = loadmat(depth_gt_path)["depth_gt"]
@@ -124,14 +129,9 @@ class DiLiGenTObject(Object):
                 "\033[0m"
             )
             point_map_gt = None
-        try:
-            ray_directions = loadmat(ray_directions_path)
-            tan_bear_angle_x = ray_directions["ray_directions_x"]
-            tan_bear_angle_y = ray_directions["ray_directions_y"]
-            print(f"\033[94mLoaded ray directions from '{ray_directions_path}'.\033[0m")
-        except FileNotFoundError:
-            tan_bear_angle_x = None
-            tan_bear_angle_y = None
+
+        tan_bear_angle_x = None
+        tan_bear_angle_y = None
 
         mask = np.logical_and(
             mask,
@@ -144,9 +144,6 @@ class DiLiGenTObject(Object):
             )
             normal_image[np.logical_not(mask)] = np.nan
             point_map_gt[np.logical_not(mask)] = np.nan
-            if tan_bear_angle_x is not None:
-                tan_bear_angle_x[np.logical_not(mask)] = np.nan
-                tan_bear_angle_y[np.logical_not(mask)] = np.nan
 
         # Compute view direction vectors and neighboring quantities.
         self._process_data(
@@ -165,3 +162,7 @@ class DiLiGenTObject(Object):
     @property
     def obj_name(self):
         return self._obj_name
+
+    @property
+    def view_idx(self):
+        return self._view_idx

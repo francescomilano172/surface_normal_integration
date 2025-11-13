@@ -5,7 +5,7 @@ import numpy as np
 from scipy.ndimage import generic_filter
 from typing import Dict, Optional, Union, Tuple
 
-from bini.misc import sigmoid
+from surface_normal_integration.bini.misc import sigmoid
 
 
 def compute_tangents_bearing_angles_neighbors(
