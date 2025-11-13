@@ -222,11 +222,29 @@ class Object:
         if w_b_to_a_outlier_th is not None:
             assert lambda_m == 0.5
 
-        assert (
-            (tan_bear_angle_x is None)
-            == (tan_bear_angle_y is None)
-            != (point_map_gt is None)
-        )
+        assert (tan_bear_angle_x is None) == (tan_bear_angle_y is None)
+
+        assert (tan_bear_angle_x is not None) or (point_map_gt is not None)
+
+        if (tan_bear_angle_x is not None) and (point_map_gt is not None):
+            nonnan_mask = np.logical_not(np.isnan(point_map_gt)).any(axis=-1)
+            assert np.isclose(
+                tan_bear_angle_x[nonnan_mask],
+                (point_map_gt[nonnan_mask, 0] / point_map_gt[nonnan_mask, 2]),
+            ).all()
+            assert np.isclose(
+                tan_bear_angle_y[nonnan_mask],
+                (point_map_gt[nonnan_mask, 1] / point_map_gt[nonnan_mask, 2]),
+            ).all()
+            print(
+                "\033[93mFound both a ground-truth point cloud and ground-truth ray "
+                "direction vectors. Verified that the two match (in the sense of "
+                "`np.isclose`), but ignoring the input ray direction vectors in the "
+                "subsequent steps (i.e., recomputing them from the ground-truth point "
+                "cloud), to avoid potential precision errors.\033[0m"
+            )
+            tan_bear_angle_x = None
+            tan_bear_angle_y = None
         assert (point_map_gt is None) == (K is None)
         assert normal_image.ndim == 3 and normal_image.shape[-1] == 3
         self._H, self._W = normal_image.shape[:2]
