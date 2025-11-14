@@ -84,7 +84,7 @@ python surface_normal_integration/main.py \
 ```
 where:
 - `${DATASET_ROOT}` is `${DILIGENT_ROOT}` for the experiments on DiLiGenT and `${DILIGENT_MV_ROOT}` for the experiments on DiLiGenT-MV;
-- `${DATASET_TYPE}` is `diligent` for the experiments on DiLiGenT and ``diligent_mv`` for the experiments on DiLiGenT-MV;
+- `${DATASET_TYPE}` is `diligent` for the experiments on DiLiGenT and `diligent_mv` for the experiments on DiLiGenT-MV;
 - `${OBJ_NAME}` is the object name (_e.g.,_ `bear`) for the experiments on DiLiGenT and the object name followed by the view index for the experiments on DiLiGenT-MV (_e.g.,_, `bear_view_01`);
 - `${NUM_SHIFTS}` is either `4`, `4_diag`, or `8` (we use `4` in our main experiments);
 - `${NORMAL_TYPE}` is `gt` for the experiments on DiLiGenT and either `gt` or `TIP19Li` for the experiments on DiLiGenT-MV (respectively, for ground-truth normals and for normals from photometric stereo);
