@@ -206,7 +206,7 @@ class Object:
         normal_image: np.ndarray,
         mask: np.ndarray,
         point_map_gt: Optional[np.ndarray],
-        K: Optional[np.ndarray],
+        K: np.ndarray,
         tan_bear_angle_x: Optional[np.ndarray],
         tan_bear_angle_y: Optional[np.ndarray],
         lambda_m: Union[float, str],
@@ -245,7 +245,9 @@ class Object:
             )
             tan_bear_angle_x = None
             tan_bear_angle_y = None
-        assert (point_map_gt is None) == (K is None)
+
+        assert K is not None and K.shape == (3, 3)
+        self._K = K
         assert normal_image.ndim == 3 and normal_image.shape[-1] == 3
         self._H, self._W = normal_image.shape[:2]
         assert mask.shape == (self._H, self._W) and mask.dtype == bool
@@ -255,11 +257,8 @@ class Object:
             )
         if point_map_gt is not None:
             assert point_map_gt.shape == (self._H, self._W, 3)
-            assert K.shape == (3, 3)
-            self._K = K
             self._depth_gt = point_map_gt[..., 2]
         else:
-            self._K = K
             self._depth_gt = None
 
         lambda_m = float_or_string(lambda_m)
